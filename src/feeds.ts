@@ -7,7 +7,7 @@ import type { Feed } from "./types.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(here, "..");
-export const SCHEMA_PATH = join(ROOT, "schema", "promofeed-0.1.schema.json");
+export const SCHEMA_PATH = join(ROOT, "schema", "pdl-0.1.schema.json");
 export const EXAMPLE_FEEDS_DIR = join(ROOT, "feeds");
 
 const addFormats = (addFormatsMod as unknown as { default?: typeof addFormatsMod }).default ?? addFormatsMod;
@@ -62,9 +62,9 @@ export async function loadExampleFeeds(): Promise<Feed[]> {
   return Promise.all(files.map((f) => loadFeed(join(EXAMPLE_FEEDS_DIR, f))));
 }
 
-/** Fuentes: variable PROMOFEED_FEEDS (rutas o URLs separadas por coma) o los feeds de ejemplo. */
+/** Fuentes: variable PDL_FEEDS (rutas o URLs separadas por coma) o los feeds de ejemplo. */
 export async function loadConfiguredFeeds(): Promise<Feed[]> {
-  const env = process.env.PROMOFEED_FEEDS?.split(",").map((s) => s.trim()).filter(Boolean);
+  const env = process.env.PDL_FEEDS?.split(",").map((s) => s.trim()).filter(Boolean);
   if (!env?.length) return loadExampleFeeds();
   return Promise.all(env.map(loadFeed));
 }

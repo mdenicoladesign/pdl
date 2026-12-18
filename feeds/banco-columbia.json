@@ -1,9 +1,9 @@
 {
-  "promofeed": "0.1",
+  "pdl": "0.1",
   "feed": {
     "id": "ar.bancocolumbia.supermercados",
     "title": "Banco Columbia: supermercados (ejemplo)",
-    "publisher": { "name": "PromoFeed (carga manual de ejemplo)", "url": "https://github.com/mdenicoladesign/promofeed" },
+    "publisher": { "name": "PDL (carga manual de ejemplo)", "url": "https://github.com/mdenicoladesign/pdl" },
     "updated": "2026-12-18T12:00:00-03:00",
     "currency": "ARS"
   },

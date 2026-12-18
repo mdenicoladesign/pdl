@@ -1,8 +1,8 @@
-# PromoFeed v0.1 (borrador)
+# PDL v0.1: Promotion Description Language (borrador)
 
 Formato abierto para publicar promociones como **datos con reglas**, de modo que cualquier agente pueda calcular el ahorro neto real de una compra. Pensado como RSS: cada emisor publica un archivo JSON en una URL pública; no hay cuentas, hub ni registro central.
 
-JSON Schema normativo: [`schema/promofeed-0.1.schema.json`](../schema/promofeed-0.1.schema.json).
+JSON Schema normativo: [`schema/pdl-0.1.schema.json`](../schema/pdl-0.1.schema.json).
 
 ## 1. Principios
 
@@ -15,7 +15,7 @@ JSON Schema normativo: [`schema/promofeed-0.1.schema.json`](../schema/promofeed-
 
 | Campo | Req. | Descripción |
 |---|---|---|
-| `promofeed` | sí | Versión: `"0.1"` |
+| `pdl` | sí | Versión: `"0.1"` |
 | `feed.id` | sí | Id estable, estilo dominio invertido (`ar.banco.supermercados`) |
 | `feed.title`, `feed.publisher.name` | sí | Quién publica |
 | `feed.updated` | sí | Fecha-hora ISO 8601 de la última modificación |

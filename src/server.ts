@@ -19,7 +19,7 @@ const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON
 
 async function main() {
   let feeds: Feed[] = await loadConfiguredFeeds();
-  const server = new McpServer({ name: "promofeed", version: "0.1.0" });
+  const server = new McpServer({ name: "pdl", version: "0.1.0" });
 
   server.registerTool(
     "best_promo",
@@ -67,7 +67,7 @@ async function main() {
     "validate_feed",
     {
       title: "Validar feed",
-      description: "Valida un feed PromoFeed v0.1 (JSON inline o URL/ruta) contra el JSON Schema y reglas semánticas.",
+      description: "Valida un feed PDL v0.1 (JSON inline o URL/ruta) contra el JSON Schema y reglas semánticas.",
       inputSchema: { feed: z.string().describe("JSON del feed, o URL https / ruta local") },
     },
     async ({ feed }) => {

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://promofeed.dev/schema/0.1/promofeed.schema.json",
-  "title": "PromoFeed v0.1",
+  "$id": "https://raw.githubusercontent.com/mdenicoladesign/pdl/main/schema/pdl-0.1.schema.json",
+  "title": "PDL v0.1 (Promotion Description Language)",
   "description": "Feed abierto de promociones con reglas (medio de pago, tope, mínimo, vigencia, apilamiento).",
   "type": "object",
-  "required": ["promofeed", "feed", "promos"],
+  "required": ["pdl", "feed", "promos"],
   "additionalProperties": false,
   "properties": {
-    "promofeed": { "const": "0.1" },
+    "pdl": { "const": "0.1" },
     "feed": { "$ref": "#/$defs/feedMeta" },
     "promos": { "type": "array", "items": { "$ref": "#/$defs/promo" } }
   },

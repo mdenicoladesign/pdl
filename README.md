@@ -1,8 +1,8 @@
-# PromoFeed
+# PDL: Promotion Description Language
 
 **Un formato abierto para publicar promociones como datos con reglas, y un servidor MCP que calcula el ahorro neto real de una compra.**
 
-Las promos de bancos, billeteras y comercios viven en PDFs, banners y letra chica: medio de pago, tope, mínimo, día, plazo de acreditación, si se acumulan o no. PromoFeed las convierte en un JSON que cualquiera puede publicar en una URL (como RSS) y que cualquier agente de IA puede leer, sin cuentas, hub ni masa crítica.
+Las promos de bancos, billeteras y comercios viven en PDFs, banners y letra chica: medio de pago, tope, mínimo, día, plazo de acreditación, si se acumulan o no. PDL las convierte en un JSON que cualquiera puede publicar en una URL (como RSS) y que cualquier agente de IA puede leer, sin cuentas, hub ni masa crítica.
 
 > Estado: **v0.1 borrador**. Feedback bienvenido en Issues.
 
@@ -17,8 +17,8 @@ Las promos de bancos, billeteras y comercios viven en PDFs, banners y letra chic
 
 | Ruta | Qué es |
 |---|---|
-| [`spec/promofeed-0.1.md`](spec/promofeed-0.1.md) | Especificación v0.1 |
-| [`schema/promofeed-0.1.schema.json`](schema/promofeed-0.1.schema.json) | JSON Schema (draft 2020-12) |
+| [`spec/pdl-0.1.md`](spec/pdl-0.1.md) | Especificación v0.1 |
+| [`schema/pdl-0.1.schema.json`](schema/pdl-0.1.schema.json) | JSON Schema (draft 2020-12) |
 | [`feeds/`](feeds/) | Feeds de ejemplo con 7 promos argentinas reales de diciembre 2026 |
 | [`examples/plantilla.json`](examples/plantilla.json) | Plantilla para tu primer feed |
 | [`src/`](src/) | Motor de cálculo + servidor MCP (TypeScript) |
@@ -29,15 +29,15 @@ Las promos de bancos, billeteras y comercios viven en PDFs, banners y letra chic
 
 1. **Copiá la plantilla.** Descargá [`examples/plantilla.json`](examples/plantilla.json).
 2. **Completá el feed.** Cambiá `feed.id` (ej. `ar.tu-marca.promos`), `title`, `publisher` y `updated`.
-3. **Cargá cada promo.** Lo mínimo: `id`, `title`, `issuer`, `validity` (desde/hasta), `paymentMethods`, `benefit` y `provenance: { "type": "declared" }` si sos el emisor. Agregá `cap`, `minPurchase` y `validity.daysOfWeek` si la promo los tiene. Tabla completa de campos en la [spec](spec/promofeed-0.1.md#3-promo).
+3. **Cargá cada promo.** Lo mínimo: `id`, `title`, `issuer`, `validity` (desde/hasta), `paymentMethods`, `benefit` y `provenance: { "type": "declared" }` si sos el emisor. Agregá `cap`, `minPurchase` y `validity.daysOfWeek` si la promo los tiene. Tabla completa de campos en la [spec](spec/pdl-0.1.md#3-promo).
 4. **Validalo.**
    ```bash
-   git clone https://github.com/mdenicoladesign/promofeed && cd promofeed
+   git clone https://github.com/mdenicoladesign/pdl && cd pdl
    npm install
    npx tsx src/validate-cli.ts ruta/a/tu-feed.json
    ```
-   También podés validarlo con cualquier validador de JSON Schema contra `schema/promofeed-0.1.schema.json`.
-5. **Publicalo** en cualquier URL pública que sirva JSON: tu web (`/promofeed.json`), GitHub Pages, Vercel, Cloudflare Pages o un Gist (link "raw").
+   También podés validarlo con cualquier validador de JSON Schema contra `schema/pdl-0.1.schema.json`.
+5. **Publicalo** en cualquier URL pública que sirva JSON: tu web (`/pdl.json`), GitHub Pages, Vercel, Cloudflare Pages o un Gist (link "raw").
 6. **Avisá.** Abrí un issue con la etiqueta `feed` y la URL. Lo sumamos a la lista de feeds conocidos.
 
 ### Ejemplo mínimo de promo
@@ -68,16 +68,16 @@ Configuración para Claude Desktop, Claude Code u otro cliente MCP:
 ```json
 {
   "mcpServers": {
-    "promofeed": {
+    "pdl": {
       "command": "node",
-      "args": ["/ruta/a/promofeed/dist/server.js"],
-      "env": { "PROMOFEED_FEEDS": "https://ejemplo.com/promofeed.json,./feeds/modo.json" }
+      "args": ["/ruta/a/pdl/dist/server.js"],
+      "env": { "PDL_FEEDS": "https://ejemplo.com/pdl.json,./feeds/modo.json" }
     }
   }
 }
 ```
 
-Sin `PROMOFEED_FEEDS` usa los feeds de ejemplo de `feeds/`.
+Sin `PDL_FEEDS` usa los feeds de ejemplo de `feeds/`.
 
 | Tool | Qué hace |
 |---|---|
@@ -110,7 +110,7 @@ Las promos de `feeds/` se cargaron a mano desde notas periodísticas de diciembr
 
 - **v0.2:** firma de feeds (verificar que el feed lo publicó el emisor), topes compartidos entre promos, mínimos acumulados por período, cuotas sin interés.
 - Directorio simple de feeds conocidos.
-- Extensión propuesta para UCP (`x-promofeed-id` en descuentos aplicados).
+- Extensión propuesta para UCP (`x-pdl-id` en descuentos aplicados).
 
 ## Licencia
 

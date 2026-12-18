@@ -31,7 +31,7 @@ export interface Promo {
 }
 
 export interface Feed {
-  promofeed: "0.1";
+  pdl: "0.1";
   feed: { id: string; title: string; publisher: { name: string; url?: string }; updated: string; currency: string; timezone?: string };
   promos: Promo[];
 }

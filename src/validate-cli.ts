@@ -3,7 +3,7 @@ import { loadFeed } from "./feeds.js";
 
 const srcs = process.argv.slice(2);
 if (!srcs.length) {
-  console.error("Uso: promofeed-validate <archivo.json | https://...> [...]");
+  console.error("Uso: pdl-validate <archivo.json | https://...> [...]");
   process.exit(2);
 }
 let fail = 0;

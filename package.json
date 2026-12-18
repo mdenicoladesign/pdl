@@ -1,5 +1,5 @@
 {
-  "name": "promofeed",
+  "name": "pdl",
   "version": "0.1.0",
   "description": "Estándar abierto de promociones con reglas + servidor MCP de referencia",
   "scripts": {
@@ -24,8 +24,8 @@
   },
   "type": "module",
   "bin": {
-    "promofeed-mcp": "dist/server.js",
-    "promofeed-validate": "dist/validate-cli.js"
+    "pdl-mcp": "dist/server.js",
+    "pdl-validate": "dist/validate-cli.js"
   },
   "files": [
     "dist",

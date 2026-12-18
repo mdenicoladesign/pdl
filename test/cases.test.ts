@@ -94,7 +94,7 @@ test("6. Día de la semana: Cuenta DNI en Día solo los lunes; el miércoles gan
 });
 
 test("7. Validador: detecta feed mal formado", async () => {
-  const bad = { promofeed: "0.1", feed: { id: "x", title: "x", publisher: { name: "x" }, updated: "ayer", currency: "pesos" }, promos: [{ id: "p" }] };
+  const bad = { pdl: "0.1", feed: { id: "x", title: "x", publisher: { name: "x" }, updated: "ayer", currency: "pesos" }, promos: [{ id: "p" }] };
   const r = await validateFeed(bad);
   assert.equal(r.valid, false);
   assert.ok(r.errors.length >= 3);
