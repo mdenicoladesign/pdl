@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://promofeed.dev/schema/0.1/promofeed.schema.json",
+  "title": "PromoFeed v0.1",
+  "description": "Feed abierto de promociones con reglas (medio de pago, tope, mínimo, vigencia, apilamiento).",
+  "type": "object",
+  "required": ["promofeed", "feed", "promos"],
+  "additionalProperties": false,
+  "properties": {
+    "promofeed": { "const": "0.1" },
+    "feed": { "$ref": "#/$defs/feedMeta" },
+    "promos": { "type": "array", "items": { "$ref": "#/$defs/promo" } }
+  },
+  "patternProperties": { "^x-": {} },
+  "$defs": {
+    "money": { "type": "number", "minimum": 0 },
+    "feedMeta": {
+      "type": "object",
+      "required": ["id", "title", "publisher", "updated", "currency"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "publisher": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": { "name": { "type": "string" }, "url": { "type": "string", "format": "uri" } }
+        },
+        "updated": { "type": "string", "format": "date-time" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "timezone": { "type": "string", "default": "America/Argentina/Buenos_Aires" },
+        "language": { "type": "string" },
+        "license": { "type": "string" }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["declared", "derived", "community"] },
+        "source": { "type": "string", "format": "uri" },
+        "retrieved": { "type": "string", "format": "date" },
+        "note": { "type": "string" }
+      }
+    },
+    "paymentMethod": {
+      "type": "object",
+      "description": "Todos los campos presentes deben coincidir con el instrumento del usuario. Los ausentes no restringen.",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["account_money", "debit_card", "credit_card", "prepaid_card"] },
+        "network": { "enum": ["visa", "mastercard", "amex", "cabal", "naranja", "other"] },
+        "issuer": { "type": "string", "description": "Banco o entidad emisora del instrumento (ej. 'Banco Columbia')." },
+        "wallet": { "type": "string", "description": "Billetera por la que se paga (ej. 'MODO', 'Cuenta DNI', 'Mercado Pago')." },
+        "via": { "enum": ["nfc", "qr", "card_present", "online"] }
+      }
+    },
+    "promo": {
+      "type": "object",
+      "required": ["id", "title", "issuer", "validity", "benefit", "paymentMethods", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "issuer": {
+          "type": "object",
+          "description": "Quién otorga y financia el beneficio.",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": { "name": { "type": "string" }, "url": { "type": "string", "format": "uri" } }
+        },
+        "validity": {
+          "type": "object",
+          "required": ["from", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "type": "string", "format": "date" },
+            "to": { "type": "string", "format": "date" },
+            "daysOfWeek": {
+              "type": "array",
+              "items": { "enum": ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] },
+              "uniqueItems": true
+            }
+          }
+        },
+        "merchants": {
+          "type": "array",
+          "description": "Si falta, aplica a cualquier comercio de las categorías indicadas.",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "aliases": { "type": "array", "items": { "type": "string" } },
+              "url": { "type": "string", "format": "uri" }
+            }
+          }
+        },
+        "categories": { "type": "array", "items": { "type": "string" } },
+        "channels": { "type": "array", "items": { "enum": ["in_store", "online"] } },
+        "region": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+            "subdivisions": { "type": "array", "items": { "type": "string" }, "description": "ISO 3166-2 (ej. AR-C, AR-B)." }
+          }
+        },
+        "paymentMethods": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Alcanza con que el instrumento del usuario coincida con uno.",
+          "items": { "$ref": "#/$defs/paymentMethod" }
+        },
+        "benefit": {
+          "type": "object",
+          "required": ["kind", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["percent", "fixed"] },
+            "value": { "type": "number", "exclusiveMinimum": 0 },
+            "delivery": { "enum": ["immediate", "rebate"], "default": "rebate" }
+          }
+        },
+        "cap": {
+          "type": "object",
+          "required": ["amount", "period"],
+          "additionalProperties": false,
+          "properties": {
+            "amount": { "$ref": "#/$defs/money" },
+            "period": { "enum": ["transaction", "day", "week", "month", "promo"] },
+            "scope": { "enum": ["account", "person", "card", "issuer"], "default": "account" }
+          }
+        },
+        "minPurchase": {
+          "type": "object",
+          "required": ["amount"],
+          "additionalProperties": false,
+          "properties": {
+            "amount": { "$ref": "#/$defs/money" },
+            "period": { "enum": ["transaction", "week"], "default": "transaction" }
+          }
+        },
+        "crediting": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxDays": { "type": "integer", "minimum": 0 },
+            "note": { "type": "string" }
+          }
+        },
+        "stacking": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "enum": ["exclusive", "additive"], "default": "exclusive" },
+            "requires": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Solo para additive: ids de promos que deben aplicarse en la misma compra."
+            }
+          }
+        },
+        "eligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "segments": { "type": "array", "items": { "type": "string" }, "description": "Ej. 'jubilado', 'cliente_nuevo'." }
+          }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "terms": { "type": "string", "description": "Letra chica en texto libre." }
+      },
+      "patternProperties": { "^x-": {} }
+    }
+  }
+}

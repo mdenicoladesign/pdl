@@ -1,0 +1,39 @@
+{
+  "name": "promofeed",
+  "version": "0.1.0",
+  "description": "Estándar abierto de promociones con reglas + servidor MCP de referencia",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "tsx src/server.ts",
+    "validate": "tsx src/validate-cli.ts feeds/*.json",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "type": "module",
+  "bin": {
+    "promofeed-mcp": "dist/server.js",
+    "promofeed-validate": "dist/validate-cli.js"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "feeds",
+    "spec"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

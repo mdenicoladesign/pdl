@@ -1,0 +1,32 @@
+{
+  "promofeed": "0.1",
+  "feed": {
+    "id": "ar.mercadopago.supermercados",
+    "title": "Mercado Pago: supermercados (ejemplo)",
+    "publisher": { "name": "PromoFeed (carga manual de ejemplo)", "url": "https://github.com/mdenicoladesign/promofeed" },
+    "updated": "2026-12-18T12:00:00-03:00",
+    "currency": "ARS"
+  },
+  "promos": [
+    {
+      "id": "mercadopago-dia-miercoles-2026-12",
+      "title": "10% los miércoles en Día con dinero en cuenta Mercado Pago",
+      "issuer": { "name": "Mercado Pago" },
+      "validity": { "from": "2026-12-01", "to": "2026-12-31", "daysOfWeek": ["WE"] },
+      "merchants": [{ "name": "Día", "aliases": ["Supermercados Día", "Dia"] }],
+      "categories": ["supermercado"],
+      "region": { "country": "AR" },
+      "paymentMethods": [{ "type": "account_money", "wallet": "Mercado Pago" }],
+      "benefit": { "kind": "percent", "value": 10, "delivery": "rebate" },
+      "minPurchase": { "amount": 20000 },
+      "stacking": { "mode": "exclusive" },
+      "terms": "Solo los miércoles indicados en las bases de la promoción.",
+      "provenance": {
+        "type": "derived",
+        "source": "https://derechadiario.com.ar/negocios-finanzas/dia-lanzo-promociones-diciembre-2026-descuentos-bancos-billeteras-virtuales",
+        "retrieved": "2026-12-18",
+        "note": "La fuente no detalla qué miércoles; v0.1 lo carga como todos los miércoles de diciembre."
+      }
+    }
+  ]
+}

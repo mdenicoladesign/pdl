@@ -1,0 +1,31 @@
+{
+  "promofeed": "0.1",
+  "feed": {
+    "id": "ar.bancocolumbia.supermercados",
+    "title": "Banco Columbia: supermercados (ejemplo)",
+    "publisher": { "name": "PromoFeed (carga manual de ejemplo)", "url": "https://github.com/mdenicoladesign/promofeed" },
+    "updated": "2026-12-18T12:00:00-03:00",
+    "currency": "ARS"
+  },
+  "promos": [
+    {
+      "id": "columbia-dia-lunes-viernes",
+      "title": "20% lunes y viernes en Día con crédito Banco Columbia",
+      "issuer": { "name": "Banco Columbia" },
+      "validity": { "from": "2026-12-01", "to": "2027-03-31", "daysOfWeek": ["MO", "FR"] },
+      "merchants": [{ "name": "Día", "aliases": ["Supermercados Día", "Dia"] }],
+      "categories": ["supermercado"],
+      "region": { "country": "AR" },
+      "paymentMethods": [{ "type": "credit_card", "issuer": "Banco Columbia" }],
+      "benefit": { "kind": "percent", "value": 20, "delivery": "rebate" },
+      "cap": { "amount": 10000, "period": "transaction" },
+      "stacking": { "mode": "exclusive" },
+      "provenance": {
+        "type": "derived",
+        "source": "https://derechadiario.com.ar/negocios-finanzas/dia-lanzo-promociones-diciembre-2026-descuentos-bancos-billeteras-virtuales",
+        "retrieved": "2026-12-18",
+        "note": "Fecha de inicio supuesta (2026-12-01); la fuente solo informa vigencia hasta el 31/03."
+      }
+    }
+  ]
+}
