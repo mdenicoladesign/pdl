@@ -1,29 +1,76 @@
 {
-  "pdl": "0.1",
+  "pdl": "0.2",
   "feed": {
     "id": "ar.modo.supermercados",
     "title": "MODO: supermercados (ejemplo)",
-    "publisher": { "name": "PDL (carga manual de ejemplo)", "url": "https://github.com/mdenicoladesign/pdl" },
-    "updated": "2026-12-18T12:00:00-03:00",
+    "publisher": {
+      "name": "PDL (carga manual de ejemplo)",
+      "url": "https://github.com/mdenicoladesign/pdl",
+      "domain": "raw.githubusercontent.com"
+    },
+    "updated": "2026-12-19T12:00:00-03:00",
     "currency": "ARS"
   },
   "promos": [
     {
       "id": "modo-dia-finde-2026-12",
       "title": "20% viernes y sábado en Día pagando con MODO",
-      "issuer": { "name": "MODO y bancos adheridos" },
-      "validity": { "from": "2026-12-01", "to": "2026-12-31", "daysOfWeek": ["FR", "SA"] },
-      "merchants": [{ "name": "Día", "aliases": ["Supermercados Día", "Dia"] }],
-      "categories": ["supermercado"],
-      "region": { "country": "AR" },
-      "paymentMethods": [
-        { "type": "debit_card", "wallet": "MODO" },
-        { "type": "credit_card", "wallet": "MODO" }
+      "issuer": {
+        "name": "MODO y bancos adheridos"
+      },
+      "validity": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "daysOfWeek": [
+          "FR",
+          "SA"
+        ]
+      },
+      "merchants": [
+        {
+          "name": "Día",
+          "aliases": [
+            "Supermercados Día",
+            "Dia"
+          ]
+        }
       ],
-      "benefit": { "kind": "percent", "value": 20, "delivery": "rebate" },
-      "cap": { "amount": 20000, "period": "month", "scope": "issuer" },
-      "minPurchase": { "amount": 35000 },
-      "stacking": { "mode": "exclusive" },
+      "categories": [
+        "supermercado"
+      ],
+      "region": {
+        "country": "AR"
+      },
+      "paymentMethods": [
+        {
+          "type": "debit_card",
+          "wallet": "MODO"
+        },
+        {
+          "type": "credit_card",
+          "wallet": "MODO"
+        }
+      ],
+      "benefits": [
+        {
+          "kind": "percent",
+          "value": 20,
+          "delivery": "rebate"
+        }
+      ],
+      "caps": [
+        {
+          "amount": "20000",
+          "period": "month",
+          "scope": "issuer"
+        }
+      ],
+      "minPurchase": {
+        "amount": "35000"
+      },
+      "stacking": {
+        "mode": "exclusive"
+      },
       "provenance": {
         "type": "derived",
         "source": "https://derechadiario.com.ar/negocios-finanzas/dia-lanzo-promociones-diciembre-2026-descuentos-bancos-billeteras-virtuales",

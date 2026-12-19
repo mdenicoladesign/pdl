@@ -2,9 +2,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { evaluate, merchantMatches, todayInBuenosAires } from "./engine.js";
-import { loadConfiguredFeeds, loadFeed, validateFeed } from "./feeds.js";
-import type { Feed } from "./types.js";
+import { evaluate, merchantMatches, noticeFor, todayInBuenosAires } from "./engine.js";
+import { FeedError, FeedRegistry, fetchFeed, loadConfiguredFeeds, validateFeed } from "./feeds.js";
 
 const instrument = z.object({
   id: z.string().describe("Identificador corto, ej. 'visa-columbia'"),
@@ -18,8 +17,8 @@ const instrument = z.object({
 const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 
 async function main() {
-  let feeds: Feed[] = await loadConfiguredFeeds();
-  const server = new McpServer({ name: "pdl", version: "0.1.0" });
+  const reg = new FeedRegistry(await loadConfiguredFeeds());
+  const server = new McpServer({ name: "pdl", version: "0.2.0" });
 
   server.registerTool(
     "best_promo",
@@ -29,16 +28,22 @@ async function main() {
         "Dada una compra (comercio, monto, fecha) y los medios de pago del usuario, devuelve la mejor opción y el ahorro neto contando topes, mínimos, días, vigencia y apilamiento. También lista las promos descartadas y por qué.",
       inputSchema: {
         merchant: z.string().describe("Comercio, ej. 'Día', 'Carrefour'"),
-        amount: z.number().positive().describe("Monto de la compra en la moneda del feed (ARS)"),
+        amount: z.union([z.number().positive(), z.string().regex(/^\d+(\.\d{1,2})?$/)]).describe("Precio de lista en la moneda del feed (ARS). Mejor como texto decimal: \"60000.00\""),
+        merchantDiscount: z.union([z.number().nonnegative(), z.string().regex(/^\d+(\.\d{1,2})?$/)]).optional().describe("Descuento inmediato propio del comercio (2x1, oferta), que se aplica antes que el del banco"),
+        merchantId: z.string().optional().describe("Id estable del comercio (CUIT o id de directorio), si se conoce"),
+        time: z.string().regex(/^\d{2}:\d{2}$/).optional().describe("HH:MM, para aplicar correcciones (erratas) vigentes a esa hora"),
         date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("YYYY-MM-DD. Por defecto hoy en Buenos Aires"),
         category: z.string().optional(),
         channel: z.enum(["in_store", "online"]).optional(),
         instruments: z.array(instrument).min(1),
         segments: z.array(z.string()).optional().describe("Ej. ['jubilado']"),
-        usedCap: z.record(z.string(), z.number()).optional().describe("Reintegro ya usado en el período, por id de promo"),
+        usedCap: z.record(z.string(), z.union([z.number(), z.string()])).optional().describe("Beneficio ya usado en el período, por id de promo o de capGroup. Si falta, el resultado avisa que el ahorro puede ser menor"),
       },
     },
-    async (args) => json(evaluate(feeds, args)),
+    async (args) => {
+      const r = evaluate(reg.feeds, args);
+      return json({ ...r, notice: noticeFor(r, reg.feeds) });
+    },
   );
 
   server.registerTool(
@@ -53,7 +58,7 @@ async function main() {
     },
     async ({ merchant, date }) => {
       const d = date ?? todayInBuenosAires();
-      const out = feeds.flatMap((f) =>
+      const out = reg.feeds.flatMap((f) =>
         f.promos
           .filter((p) => p.validity.from <= d && d <= p.validity.to)
           .filter((p) => !merchant || merchantMatches(p, merchant))
@@ -67,17 +72,18 @@ async function main() {
     "validate_feed",
     {
       title: "Validar feed",
-      description: "Valida un feed PDL v0.1 (JSON inline o URL/ruta) contra el JSON Schema y reglas semánticas.",
-      inputSchema: { feed: z.string().describe("JSON del feed, o URL https / ruta local") },
+      description: "Valida un feed PDL v0.1 o v0.2 (JSON inline o URL https) contra el JSON Schema y las reglas semánticas. Devuelve errores con código (ERR_*).",
+      inputSchema: { feed: z.string().describe("JSON del feed, o URL https") },
     },
     async ({ feed }) => {
       const t = feed.trim();
       try {
         if (t.startsWith("{")) return json(await validateFeed(JSON.parse(t)));
-        await loadFeed(t);
-        return json({ valid: true, errors: [] });
+        const l = await fetchFeed(t);
+        return json({ valid: true, url: l.source, errors: [], warnings: l.warnings });
       } catch (e) {
-        return json({ valid: false, errors: [(e as Error).message] });
+        if (e instanceof FeedError) return json({ valid: false, errors: e.errors });
+        return json({ valid: false, errors: [{ code: "ERR_NOT_JSON", path: "/", message: (e as Error).message }] });
       }
     },
   );
@@ -86,13 +92,19 @@ async function main() {
     "add_feed",
     {
       title: "Agregar feed",
-      description: "Carga un feed adicional (URL https o ruta) para esta sesión.",
-      inputSchema: { source: z.string() },
+      description:
+        "Lee un feed PDL desde una URL https pública (o un dominio: se busca /.well-known/pdl.json) y lo suma a esta sesión. Rechaza http, rutas locales, direcciones privadas, archivos de más de 2 MB, respuestas lentas (10 s) y feeds cuyo dominio declarado no coincide con la URL. No reemplaza un feed con el mismo id que vino de otra fuente.",
+      inputSchema: { source: z.string().describe("URL https o dominio, ej. 'banco.com.ar'") },
     },
     async ({ source }) => {
-      const f = await loadFeed(source);
-      feeds = [...feeds.filter((x) => x.feed.id !== f.feed.id), f];
-      return json({ loaded: f.feed.id, promos: f.promos.length, totalFeeds: feeds.length });
+      try {
+        const l = await fetchFeed(source);
+        const { refreshed } = reg.add(l);
+        return json({ loaded: l.feed.feed.id, url: l.source, refreshed, promos: l.feed.promos.length, totalFeeds: reg.feeds.length, warnings: l.warnings });
+      } catch (e) {
+        if (e instanceof FeedError) return json({ loaded: false, errors: e.errors });
+        throw e;
+      }
     },
   );
 

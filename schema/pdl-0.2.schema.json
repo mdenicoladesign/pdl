@@ -1,0 +1,789 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/mdenicoladesign/pdl/main/schema/pdl-0.2.schema.json",
+  "title": "PDL v0.2 (Promotion Description Language)",
+  "description": "Feed abierto de promociones con reglas (medio de pago, tope, mínimo, vigencia, apilamiento).",
+  "type": "object",
+  "required": [
+    "pdl",
+    "feed",
+    "promos"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "pdl": {
+      "const": "0.2"
+    },
+    "feed": {
+      "$ref": "#/$defs/feedMeta"
+    },
+    "capGroups": {
+      "type": "array",
+      "description": "Topes compartidos entre varias promos del feed.",
+      "items": {
+        "$ref": "#/$defs/capGroup"
+      }
+    },
+    "promos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/promo"
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "$defs": {
+    "money": {
+      "description": "Monto en la moneda del feed. DEBERÍA ser texto decimal con punto y hasta 2 decimales (\"15000.50\"). Se acepta número por compatibilidad.",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$"
+        },
+        {
+          "type": "number",
+          "minimum": 0
+        }
+      ]
+    },
+    "feedMeta": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "publisher",
+        "updated",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "object",
+          "required": [
+            "name",
+            "domain"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "domain": {
+              "$ref": "#/$defs/domain",
+              "description": "Dominio desde el que se sirve el feed. Un lector DEBE rechazar el feed si la URL de origen no es este dominio o un subdominio (ERR_ORIGIN_MISMATCH)."
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "taxId": {
+              "type": "string",
+              "description": "Identificación fiscal (en AR, CUIT sin guiones)."
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          }
+        },
+        "updated": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "timezone": {
+          "type": "string",
+          "default": "America/Argentina/Buenos_Aires"
+        },
+        "language": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "maxAgeSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Tiempo máximo que un lector puede usar una copia sin releer."
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "declared",
+            "derived",
+            "community"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "format": "uri"
+        },
+        "retrieved": {
+          "type": "string",
+          "format": "date"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "paymentMethod": {
+      "type": "object",
+      "description": "Todos los campos presentes deben coincidir con el instrumento del usuario. Los ausentes no restringen.",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "account_money",
+            "debit_card",
+            "credit_card",
+            "prepaid_card"
+          ]
+        },
+        "network": {
+          "enum": [
+            "visa",
+            "mastercard",
+            "amex",
+            "cabal",
+            "naranja",
+            "other"
+          ]
+        },
+        "issuer": {
+          "type": "string",
+          "description": "Banco o entidad emisora del instrumento (ej. 'Banco Columbia')."
+        },
+        "wallet": {
+          "type": "string",
+          "description": "Billetera por la que se paga (ej. 'MODO', 'Cuenta DNI', 'Mercado Pago')."
+        },
+        "via": {
+          "enum": [
+            "nfc",
+            "qr",
+            "card_present",
+            "online"
+          ]
+        }
+      }
+    },
+    "promo": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "issuer",
+        "validity",
+        "paymentMethods",
+        "provenance",
+        "benefits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "paused",
+            "exhausted",
+            "cancelled"
+          ],
+          "default": "active"
+        },
+        "issuer": {
+          "type": "object",
+          "description": "Quién otorga y financia el beneficio.",
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "role": {
+              "enum": [
+                "bank",
+                "wallet",
+                "card_network",
+                "merchant",
+                "club",
+                "other"
+              ]
+            },
+            "domain": {
+              "$ref": "#/$defs/domain"
+            },
+            "taxId": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "validity": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date"
+            },
+            "to": {
+              "type": "string",
+              "format": "date"
+            },
+            "daysOfWeek": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "MO",
+                  "TU",
+                  "WE",
+                  "TH",
+                  "FR",
+                  "SA",
+                  "SU"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "merchants": {
+          "type": "array",
+          "description": "Si falta, aplica a cualquier comercio de las categorías indicadas.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador estable (CUIT o id de directorio)."
+              },
+              "domain": {
+                "$ref": "#/$defs/domain"
+              }
+            }
+          }
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "in_store",
+              "online"
+            ]
+          }
+        },
+        "region": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "subdivisions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "ISO 3166-2 (ej. AR-C, AR-B)."
+            }
+          }
+        },
+        "paymentMethods": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Alcanza con que el instrumento del usuario coincida con uno.",
+          "items": {
+            "$ref": "#/$defs/paymentMethod"
+          }
+        },
+        "benefits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/benefit"
+          }
+        },
+        "caps": {
+          "type": "array",
+          "description": "Todos los topes aplican; el ahorro se corta en el menor.",
+          "items": {
+            "type": "object",
+            "required": [
+              "amount",
+              "period"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "amount": {
+                "$ref": "#/$defs/money"
+              },
+              "period": {
+                "enum": [
+                  "transaction",
+                  "day",
+                  "week",
+                  "month",
+                  "promo"
+                ]
+              },
+              "scope": {
+                "enum": [
+                  "account",
+                  "person",
+                  "card",
+                  "issuer"
+                ],
+                "default": "account"
+              }
+            }
+          }
+        },
+        "capGroup": {
+          "type": "string",
+          "description": "id de un capGroups[] del feed: tope compartido con otras promos."
+        },
+        "minPurchase": {
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/money"
+            },
+            "period": {
+              "enum": [
+                "transaction",
+                "week"
+              ],
+              "default": "transaction"
+            }
+          }
+        },
+        "crediting": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxDays": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "stacking": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "exclusive",
+                "additive"
+              ],
+              "default": "exclusive"
+            },
+            "requires": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Solo para additive: ids de promos que deben aplicarse en la misma compra."
+            },
+            "scope": {
+              "enum": [
+                "same_issuer",
+                "merchant_offers",
+                "any"
+              ],
+              "default": "same_issuer",
+              "description": "Solo para exclusive: con qué no se acumula. same_issuer: otras promos exclusivas del mismo medio de pago. merchant_offers: además, descuentos del comercio. any: nada."
+            },
+            "stacksWith": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "bank",
+                  "wallet",
+                  "card_network",
+                  "merchant",
+                  "club",
+                  "other"
+                ]
+              },
+              "description": "Solo para additive: roles de emisor con cuyas promos se suma. Ausente = cualquiera."
+            }
+          }
+        },
+        "eligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "segments": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Ej. 'jubilado', 'cliente_nuevo'."
+            }
+          }
+        },
+        "quota": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "limited"
+          ],
+          "properties": {
+            "limited": {
+              "type": "boolean"
+            },
+            "description": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "description": "Cupo global de la promo (ej. 'hasta agotar 10.000 reintegros')."
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "terms": {
+          "type": "string",
+          "description": "Letra chica en texto libre."
+        },
+        "termsUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Bases y condiciones oficiales. Obligatorio si provenance.type es declared. En caso de diferencia, mandan las bases."
+        },
+        "errata": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/erratum"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+      "description": "Nombre de dominio en minúsculas, sin esquema ni ruta."
+    },
+    "capGroup": {
+      "type": "object",
+      "required": [
+        "id",
+        "amount",
+        "period"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "$ref": "#/$defs/money"
+        },
+        "period": {
+          "enum": [
+            "transaction",
+            "day",
+            "week",
+            "month",
+            "promo"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "account",
+            "person",
+            "card",
+            "issuer"
+          ],
+          "default": "account"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "benefit": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "percent"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "delivery": {
+              "enum": [
+                "immediate",
+                "rebate"
+              ],
+              "default": "rebate"
+            },
+            "base": {
+              "enum": [
+                "net",
+                "gross"
+              ],
+              "default": "net",
+              "description": "net: sobre lo cobrado después de los descuentos inmediatos del comercio. gross: sobre el precio de lista."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "fixed"
+            },
+            "amount": {
+              "$ref": "#/$defs/money"
+            },
+            "delivery": {
+              "enum": [
+                "immediate",
+                "rebate"
+              ],
+              "default": "rebate"
+            },
+            "base": {
+              "enum": [
+                "net",
+                "gross"
+              ],
+              "default": "net",
+              "description": "net: sobre lo cobrado después de los descuentos inmediatos del comercio. gross: sobre el precio de lista."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "count"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "installments"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "cftPercent": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Costo financiero total anual. 0 = sin interés."
+            },
+            "delivery": {
+              "enum": [
+                "immediate",
+                "rebate"
+              ],
+              "default": "rebate"
+            },
+            "base": {
+              "enum": [
+                "net",
+                "gross"
+              ],
+              "default": "net",
+              "description": "net: sobre lo cobrado después de los descuentos inmediatos del comercio. gross: sobre el precio de lista."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "points",
+            "perAmount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "points"
+            },
+            "program": {
+              "type": "string"
+            },
+            "points": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "perAmount": {
+              "$ref": "#/$defs/money"
+            },
+            "delivery": {
+              "enum": [
+                "immediate",
+                "rebate"
+              ],
+              "default": "rebate"
+            },
+            "base": {
+              "enum": [
+                "net",
+                "gross"
+              ],
+              "default": "net",
+              "description": "net: sobre lo cobrado después de los descuentos inmediatos del comercio. gross: sobre el precio de lista."
+            }
+          }
+        }
+      ]
+    },
+    "erratum": {
+      "type": "object",
+      "required": [
+        "type",
+        "published",
+        "effectiveFrom",
+        "fields",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "errata",
+            "modification"
+          ],
+          "description": "errata: el feed no coincidía con las bases. modification: cambiaron las bases."
+        },
+        "published": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "effectiveFrom": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Nunca anterior a published (ERR_ERRATA_RETROACTIVE)."
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "previous",
+              "current"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+)*$",
+                "description": "Ruta del campo dentro de la promo, ej. benefits.0.value"
+              },
+              "previous": {},
+              "current": {}
+            }
+          }
+        },
+        "reason": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string",
+          "description": "Mensaje que el consumidor DEBE mostrar."
+        }
+      }
+    }
+  }
+}

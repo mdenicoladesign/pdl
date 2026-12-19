@@ -1,25 +1,68 @@
 {
-  "pdl": "0.1",
+  "pdl": "0.2",
   "feed": {
     "id": "ar.bancocolumbia.supermercados",
     "title": "Banco Columbia: supermercados (ejemplo)",
-    "publisher": { "name": "PDL (carga manual de ejemplo)", "url": "https://github.com/mdenicoladesign/pdl" },
-    "updated": "2026-12-18T12:00:00-03:00",
+    "publisher": {
+      "name": "PDL (carga manual de ejemplo)",
+      "url": "https://github.com/mdenicoladesign/pdl",
+      "domain": "raw.githubusercontent.com"
+    },
+    "updated": "2026-12-19T12:00:00-03:00",
     "currency": "ARS"
   },
   "promos": [
     {
       "id": "columbia-dia-lunes-viernes",
       "title": "20% lunes y viernes en Día con crédito Banco Columbia",
-      "issuer": { "name": "Banco Columbia" },
-      "validity": { "from": "2026-12-01", "to": "2027-03-31", "daysOfWeek": ["MO", "FR"] },
-      "merchants": [{ "name": "Día", "aliases": ["Supermercados Día", "Dia"] }],
-      "categories": ["supermercado"],
-      "region": { "country": "AR" },
-      "paymentMethods": [{ "type": "credit_card", "issuer": "Banco Columbia" }],
-      "benefit": { "kind": "percent", "value": 20, "delivery": "rebate" },
-      "cap": { "amount": 10000, "period": "transaction" },
-      "stacking": { "mode": "exclusive" },
+      "issuer": {
+        "name": "Banco Columbia"
+      },
+      "validity": {
+        "from": "2026-12-01",
+        "to": "2027-03-31",
+        "daysOfWeek": [
+          "MO",
+          "FR"
+        ]
+      },
+      "merchants": [
+        {
+          "name": "Día",
+          "aliases": [
+            "Supermercados Día",
+            "Dia"
+          ]
+        }
+      ],
+      "categories": [
+        "supermercado"
+      ],
+      "region": {
+        "country": "AR"
+      },
+      "paymentMethods": [
+        {
+          "type": "credit_card",
+          "issuer": "Banco Columbia"
+        }
+      ],
+      "benefits": [
+        {
+          "kind": "percent",
+          "value": 20,
+          "delivery": "rebate"
+        }
+      ],
+      "caps": [
+        {
+          "amount": "10000",
+          "period": "transaction"
+        }
+      ],
+      "stacking": {
+        "mode": "exclusive"
+      },
       "provenance": {
         "type": "derived",
         "source": "https://derechadiario.com.ar/negocios-finanzas/dia-lanzo-promociones-diciembre-2026-descuentos-bancos-billeteras-virtuales",
