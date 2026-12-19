@@ -75,8 +75,9 @@ Cada regla puede combinar `type` (`account_money`, `debit_card`, `credit_card`, 
 | `fixed` | `amount` | sí |
 | `installments` | `count`, `cftPercent` (0 = sin interés) | no: se informa |
 | `points` | `points`, `perAmount`, `program` | no: se informa |
+| `free_shipping` | `maxAmount` (opcional), `region` (opcional) | no: se informa |
 
-Todos aceptan `delivery` (`immediate` o `rebate`, por defecto `rebate`) y `base` (`net`, por defecto, o `gross`, ver 4.1). Una promo como "20% de reintegro + 3 cuotas sin interés" lleva dos beneficios. Las cuotas y los puntos NO DEBEN convertirse en ahorro dentro del algoritmo de referencia: su valor depende de supuestos (inflación, valor del punto) que debe elegir y mostrar el consumidor.
+Todos aceptan `delivery` (`immediate` o `rebate`, por defecto `rebate`) y `base` (`net`, por defecto, o `gross`, ver 4.1). Una promo como "20% de reintegro + 3 cuotas sin interés" lleva dos beneficios. Varias entradas `installments` en la misma promo son opciones excluyentes entre sí ("3, 6 o 12 cuotas"), no se suman. Las cuotas, los puntos y el envío gratis NO DEBEN convertirse en ahorro dentro del algoritmo de referencia: su valor depende de supuestos (inflación, valor del punto) que debe elegir y mostrar el consumidor.
 
 ## 4. Reglas de cálculo
 

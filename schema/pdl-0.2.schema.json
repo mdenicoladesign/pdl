@@ -724,6 +724,40 @@
               "description": "net: sobre lo cobrado después de los descuentos inmediatos del comercio. gross: sobre el precio de lista."
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "free_shipping"
+            },
+            "maxAmount": {
+              "$ref": "#/$defs/money",
+              "description": "Costo de envío máximo cubierto. Sin este campo, cubre el envío completo."
+            },
+            "region": {
+              "type": "string",
+              "description": "Dónde aplica el envío gratis, ej. 'AMBA'."
+            },
+            "delivery": {
+              "enum": [
+                "immediate",
+                "rebate"
+              ],
+              "default": "immediate"
+            },
+            "base": {
+              "enum": [
+                "net",
+                "gross"
+              ],
+              "default": "net"
+            }
+          }
         }
       ]
     },

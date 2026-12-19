@@ -284,8 +284,16 @@ export function evaluate(feeds: Feed[], purchase: Purchase): Result {
       if (a.capped) notes.push(`${a.promoId}: llega al tope, el ahorro queda limitado.`);
       if (a.saving > 0 && a.delivery === "rebate")
         notes.push(`${a.promoId}: es reintegro, pagás el total y se acredita después${a.creditingMaxDays != null ? ` (hasta ${a.creditingMaxDays} días)` : ""}.`);
+      // Varias entradas de cuotas son opciones: "3, 6 o 12 cuotas".
+      const inst = a.otherBenefits.filter((b) => b.kind === "installments") as Extract<Benefit, { kind: "installments" }>[];
+      if (inst.length) {
+        const counts = [...new Set(inst.map((b) => b.count))].sort((x, y) => x - y);
+        const list = counts.length > 1 ? `${counts.slice(0, -1).join(", ")} o ${counts.at(-1)}` : String(counts[0]);
+        const cft = inst.every((b) => b.cftPercent === 0) ? " sin interés" : inst.length === 1 && inst[0].cftPercent != null ? ` (CFT ${inst[0].cftPercent}%)` : "";
+        notes.push(`${a.promoId}: ${list} cuotas${cft}. No se suma al ahorro.`);
+      }
       for (const b of a.otherBenefits) {
-        if (b.kind === "installments") notes.push(`${a.promoId}: ${b.count} cuotas${b.cftPercent === 0 ? " sin interés" : b.cftPercent != null ? ` (CFT ${b.cftPercent}%)` : ""}. No se suma al ahorro.`);
+        if (b.kind === "free_shipping") notes.push(`${a.promoId}: envío gratis${b.maxAmount != null ? ` hasta ${fromCents(toCents(b.maxAmount))}` : ""}${b.region ? ` en ${b.region}` : ""}. No se suma al ahorro.`);
         if (b.kind === "points") notes.push(`${a.promoId}: ${b.points} puntos${b.program ? ` ${b.program}` : ""} cada ${fromCents(toCents(b.perAmount))}. No se suma al ahorro.`);
       }
     }

@@ -21,6 +21,7 @@ export type Benefit =
   | (BenefitCommon & { kind: "percent"; value: number })
   | (BenefitCommon & { kind: "fixed"; amount: Money })
   | (BenefitCommon & { kind: "installments"; count: number; cftPercent?: number })
+  | (BenefitCommon & { kind: "free_shipping"; maxAmount?: Money; region?: string })
   | (BenefitCommon & { kind: "points"; points: number; perAmount: Money; program?: string });
 
 export interface Cap {

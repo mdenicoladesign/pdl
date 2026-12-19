@@ -185,3 +185,17 @@ test("via: una promo solo QR no aplica pagando con NFC, y avisa si no se informa
   const r = evaluate([feed], base);
   assert.ok(r.best?.warnings.some((w) => w.code === "VIA_UNKNOWN"));
 });
+
+test("cuotas como opciones y envío gratis: se informan, no suman", async () => {
+  const feed: any = { pdl: "0.2", feed: { id: "t", title: "t", publisher: { name: "t", domain: "t.ejemplo" }, updated: "2026-12-01T00:00:00-03:00", currency: "ARS" },
+    promos: [{ id: "electro", title: "x", issuer: { name: "B", role: "bank" }, validity: { from: "2026-12-01", to: "2026-12-31" },
+      merchants: [{ name: "Electro A" }], paymentMethods: [{ type: "credit_card" }],
+      benefits: [{ kind: "installments", count: 12, cftPercent: 0 }, { kind: "installments", count: 3, cftPercent: 0 }, { kind: "installments", count: 6, cftPercent: 0 }, { kind: "free_shipping" }],
+      provenance: { type: "derived" } }] };
+  const v = await validateFeed(feed);
+  assert.equal(v.valid, true, JSON.stringify(v.errors));
+  const r = evaluate([feed], { merchant: "Electro A", amount: "100000", date: "2026-12-17", instruments: [{ id: "c", type: "credit_card" }] });
+  assert.equal(r.best?.totalSaving, 0);
+  assert.ok(r.best?.notes.some((n) => n.includes("3, 6 o 12 cuotas sin interés")));
+  assert.ok(r.best?.notes.some((n) => n.includes("envío gratis")));
+});
