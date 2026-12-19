@@ -119,6 +119,8 @@ export interface Purchase {
   time?: string;
   category?: string;
   channel?: "in_store" | "online";
+  /** Cómo se paga: nfc, qr, card_present u online. Si una promo exige un canal y no se informa, se avisa con VIA_UNKNOWN. */
+  via?: "nfc" | "qr" | "card_present" | "online";
   instruments: Instrument[];
   segments?: string[];
   /** Beneficio ya consumido en el período del tope, por id de promo o id de capGroup. */
@@ -153,7 +155,7 @@ export interface Option {
 }
 
 export interface Warning {
-  code: "USED_CAP_UNKNOWN" | "QUOTA_LIMITED" | "ERRATA" | "NOT_DECLARED" | "STACKING_UNCLEAR";
+  code: "USED_CAP_UNKNOWN" | "QUOTA_LIMITED" | "ERRATA" | "NOT_DECLARED" | "STACKING_UNCLEAR" | "VIA_UNKNOWN";
   promoId: string;
   message: string;
   url?: string;

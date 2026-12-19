@@ -21,7 +21,17 @@ export class FetchError extends Error {
 
 /** true si la IP es loopback, privada, link-local, CGNAT, multicast o reservada. */
 export function isPrivateAddress(ip: string): boolean {
-  if (ip.startsWith("::ffff:")) ip = ip.slice(7);
+  ip = ip.toLowerCase();
+  // IPv4 embebida en IPv6 (::ffff:a.b.c.d, ::ffff:7f00:1, ::a.b.c.d, 64:ff9b::, 2002::): se evalúa la IPv4.
+  const m = ip.match(/^(?:::ffff:|::ffff:0:|64:ff9b::|::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (m) {
+    const hi = parseInt(m[1], 16), lo = parseInt(m[2], 16);
+    ip = `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;
+  } else {
+    const d = ip.match(/^(?:::ffff:|::ffff:0:|64:ff9b::|::)(\d+\.\d+\.\d+\.\d+)$/);
+    if (d) ip = d[1];
+  }
+  if (ip.startsWith("2002:")) return true; // 6to4: puede apuntar a cualquier IPv4
   if (isIP(ip) === 4) {
     const [a, b] = ip.split(".").map(Number);
     return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||

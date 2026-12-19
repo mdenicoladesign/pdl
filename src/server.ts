@@ -35,6 +35,7 @@ async function main() {
         date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("YYYY-MM-DD. Por defecto hoy en Buenos Aires"),
         category: z.string().optional(),
         channel: z.enum(["in_store", "online"]).optional(),
+        via: z.enum(["nfc", "qr", "card_present", "online"]).optional().describe("Cómo se paga, si la promo lo exige"),
         instruments: z.array(instrument).min(1),
         segments: z.array(z.string()).optional().describe("Ej. ['jubilado']"),
         usedCap: z.record(z.string(), z.union([z.number(), z.string()])).optional().describe("Beneficio ya usado en el período, por id de promo o de capGroup. Si falta, el resultado avisa que el ahorro puede ser menor"),

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { evaluate, noticeFor } from "../src/engine.js";
+import { evaluate, noticeFor, promoAsOf } from "../src/engine.js";
 import { FeedError, FeedRegistry, loadFeed, validateFeed } from "../src/feeds.js";
 import { isPrivateAddress, normalizeFeedUrl, safeFetch, FetchError } from "../src/net.js";
 import { checkOrigin, upgrade } from "../src/validate.js";
@@ -144,4 +144,44 @@ test("add_feed no pisa un feed con el mismo id que vino de otra fuente", () => {
 test("El servidor acompaña cada recomendación con el aviso de que mandan las bases", () => {
   const r = ev({});
   assert.match(noticeFor(r, [E]), /mandan las bases/);
+});
+
+test("errata: una ruta hacia el prototipo no toca Object.prototype", () => {
+  const p: any = JSON.parse(JSON.stringify(E.promos.find((x: any) => x.id === "coto-jueves")));
+  p.errata = [{ type: "errata", published: "2026-12-30T00:00:00-03:00", effectiveFrom: "2026-12-31T00:00:00-03:00", reason: "x",
+    fields: [{ path: "constructor.prototype.toString", previous: "pwned", current: "y" }, { path: "__proto__.polluted", previous: 1, current: 2 }] }];
+  promoAsOf(p, Date.parse("2026-12-17T12:00:00-03:00"));
+  assert.equal(typeof ({} as any).toString, "function");
+  assert.equal(({} as any).polluted, undefined);
+});
+
+test("IPv6 con IPv4 embebida privada se rechaza", () => {
+  for (const ip of ["::ffff:7f00:1", "::ffff:127.0.0.1", "::ffff:a9fe:a9fe", "::ffff:0a00:0001", "64:ff9b::7f00:1", "2002:7f00:1::"])
+    assert.equal(isPrivateAddress(ip), true, ip);
+  assert.equal(isPrivateAddress("::ffff:808:808"), false);
+});
+
+test("dos feeds configurados con el mismo id: error", () => {
+  assert.throws(() => new FeedRegistry([E as any, E as any]), /ERR_DUPLICATE_FEED_ID/);
+});
+
+test("una adicional sola no se aplica sin promo base", () => {
+  const feed: any = { pdl: "0.2", feed: { id: "t", title: "t", publisher: { name: "t", domain: "t.ejemplo" }, updated: "2026-12-01T00:00:00-03:00" },
+    promos: [{ id: "solo-adicional", title: "x", issuer: { name: "B", role: "wallet" }, status: "active", validity: { from: "2026-12-01", to: "2026-12-31" },
+      merchants: [{ name: "Dia" }], paymentMethods: [{ wallet: "MODO" }], benefits: [{ kind: "percent", value: 5 }],
+      stacking: { mode: "additive" }, provenance: { type: "derived" } }] };
+  const r = evaluate([feed], { merchant: "Dia", amount: "10000", date: "2026-12-17", instruments: [{ id: "i", type: "debit_card", wallets: ["MODO"] }] });
+  assert.equal(r.best, null);
+  assert.ok(r.rejected.some((x) => x.code === "R_ADDITIVE_NO_BASE"));
+});
+
+test("via: una promo solo QR no aplica pagando con NFC, y avisa si no se informa", () => {
+  const feed: any = { pdl: "0.2", feed: { id: "t", title: "t", publisher: { name: "t", domain: "t.ejemplo" }, updated: "2026-12-01T00:00:00-03:00" },
+    promos: [{ id: "qr", title: "x", issuer: { name: "B", role: "wallet" }, status: "active", validity: { from: "2026-12-01", to: "2026-12-31" },
+      merchants: [{ name: "Dia" }], paymentMethods: [{ wallet: "MODO", via: "qr" }], benefits: [{ kind: "percent", value: 10 }], provenance: { type: "derived" } }] };
+  const base = { merchant: "Dia", amount: "10000", date: "2026-12-17", instruments: [{ id: "i", type: "debit_card" as const, wallets: ["MODO"] }] };
+  assert.equal(evaluate([feed], { ...base, via: "nfc" }).best, null);
+  assert.equal(evaluate([feed], { ...base, via: "qr" }).best?.totalSaving, 1000);
+  const r = evaluate([feed], base);
+  assert.ok(r.best?.warnings.some((w) => w.code === "VIA_UNKNOWN"));
 });

@@ -44,14 +44,22 @@ export function purchaseInstant(date: string, time = "12:00", tz = DEFAULT_TZ): 
   return Date.parse(`${date}T${time}:00${tzOffset(date, tz)}`);
 }
 
-function setPath(obj: any, path: string, value: unknown) {
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const own = (o: unknown, k: string) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
+
+/** Asigna solo sobre propiedades propias de la promo: nunca recorre ni toca prototipos. */
+export function setPath(obj: any, path: string, value: unknown): boolean {
   const keys = path.split(".");
+  if (keys.some((k) => FORBIDDEN_KEYS.has(k))) return false;
   let o = obj;
   for (const k of keys.slice(0, -1)) {
-    if (o[k] == null) return;
+    if (!own(o, k) || o[k] === null || typeof o[k] !== "object") return false;
     o = o[k];
   }
-  o[keys[keys.length - 1]] = value;
+  const last = keys[keys.length - 1];
+  if (Array.isArray(o) ? !/^[0-9]+$/.test(last) : typeof o !== "object") return false;
+  Object.defineProperty(o, last, { value, writable: true, enumerable: true, configurable: true });
+  return true;
 }
 
 /**
@@ -93,8 +101,9 @@ export function merchantMatches(promo: Promo, merchant: string, category?: strin
   );
 }
 
-export function instrumentMatches(promo: Promo, ins: Instrument): boolean {
+export function instrumentMatches(promo: Promo, ins: Instrument, via?: string): boolean {
   return promo.paymentMethods.some((pm) => {
+    if (pm.via && via && pm.via !== via) return false;
     if (pm.type && pm.type !== ins.type) return false;
     if (pm.network && norm(pm.network) !== norm(ins.network ?? "")) return false;
     if (pm.issuer && norm(pm.issuer) !== norm(ins.issuer ?? "")) return false;
@@ -210,6 +219,9 @@ export function evaluate(feeds: Feed[], purchase: Purchase): Result {
     if (p.quota?.limited) w.push({ code: "QUOTA_LIMITED", promoId: p.id, message: p.quota.description ?? "Sujeta a cupo: puede agotarse antes de la fecha de fin.", url: p.quota.url ?? p.termsUrl });
     if (p.provenance.type !== "declared")
       w.push({ code: "NOT_DECLARED", promoId: p.id, message: p.provenance.type === "derived" ? "Dato tomado de una fuente secundaria, no publicado por el emisor." : "Dato aportado por la comunidad." });
+    const vias = [...new Set(p.paymentMethods.map((pm) => pm.via).filter(Boolean))];
+    if (vias.length && !purchase.via)
+      w.push({ code: "VIA_UNKNOWN", promoId: p.id, message: `Válida solo pagando por ${vias.join(" o ")}.` });
     promoWarnings.set(p.id, w);
     const why = baseCheck(p, c);
     if (why) rejected.push({ promoId: p.id, code: why[0], reason: why[1] });
@@ -220,7 +232,7 @@ export function evaluate(feeds: Feed[], purchase: Purchase): Result {
   const options: Option[] = [];
   for (const ins of purchase.instruments) {
     const fits = eligible.filter((p) => {
-      const ok = instrumentMatches(p, ins);
+      const ok = instrumentMatches(p, ins, purchase.via);
       if (!ok) rejected.push({ promoId: p.id, instrumentId: ins.id, code: "R_PAYMENT", reason: "medio de pago no coincide" });
       return ok;
     });
@@ -230,7 +242,7 @@ export function evaluate(feeds: Feed[], purchase: Purchase): Result {
     let best: { combo: AppliedPromo[]; raw: number; warnings: Warning[] } = { combo: [], raw: -1, warnings: [] };
     for (const base of [null, ...exclusives]) {
       const chosen: Promo[] = base ? [base] : [];
-      if (!(base?.stacking?.scope === "any")) {
+      if (base && base.stacking?.scope !== "any") {
         for (const a of additives) {
           const req = a.stacking?.requires;
           if (req?.length && !(base && req.includes(base.id))) continue;

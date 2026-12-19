@@ -65,7 +65,7 @@ Todo monto (`amount`, `perAmount`, `minPurchase.amount`) DEBERÍA escribirse com
 
 ### 3.1 Medio de pago
 
-Cada regla puede combinar `type` (`account_money`, `debit_card`, `credit_card`, `prepaid_card`), `network`, `issuer` (banco del instrumento), `wallet` (billetera por la que se paga) y `via` (`nfc`, `qr`, `card_present`, `online`). Todos los campos presentes DEBEN coincidir. Billetera y canal van separados a propósito: una billetera nueva no exige un valor nuevo de canal.
+Cada regla puede combinar `type` (`account_money`, `debit_card`, `credit_card`, `prepaid_card`), `network`, `issuer` (banco del instrumento), `wallet` (billetera por la que se paga) y `via` (`nfc`, `qr`, `card_present`, `online`). Todos los campos presentes DEBEN coincidir. Billetera y canal van separados a propósito: una billetera nueva no exige un valor nuevo de canal. Si la compra informa `via` y no coincide, la regla no aplica; si no lo informa, el motor PUEDE aplicarla pero DEBE avisar (`VIA_UNKNOWN`).
 
 ### 3.2 Beneficios
 
@@ -99,7 +99,7 @@ Un `capGroups[]` define un tope común (`id`, `amount`, `period`, `scope`). Las 
   - `same_issuer` (por defecto): otras exclusivas del mismo medio de pago.
   - `merchant_offers`: además, no aplica si hay descuento del comercio.
   - `any`: no se combina con nada (tampoco con adicionales).
-- `mode: "additive"`: se suma a la exclusiva elegida. `requires` limita a ciertas promos base; `stacksWith` limita a promos cuyo `issuer.role` esté en la lista.
+- `mode: "additive"`: se suma a la exclusiva elegida y NUNCA se aplica sola: sin promo base compatible se descarta con `R_ADDITIVE_NO_BASE`. `requires` limita a ciertas promos base; `stacksWith` limita a promos cuyo `issuer.role` esté en la lista.
 - Si las bases dicen "no acumulable" sin aclarar, el publicador DEBERÍA usar `scope: "any"` (la lectura más conservadora).
 
 ### 4.5 Redondeo
@@ -119,7 +119,7 @@ Las correcciones no reemplazan en silencio: quedan registradas en `errata[]` de 
 | `type` | `errata` (el feed no coincidía con las bases) o `modification` (cambiaron las bases) |
 | `published` | Fecha-hora en que se publicó la corrección |
 | `effectiveFrom` | Desde cuándo rige. DEBE ser igual o posterior a `published` (`ERR_ERRATA_RETROACTIVE`) |
-| `fields[]` | `path` (ej. `benefits.0.value`), `previous`, `current` |
+| `fields[]` | `path` (ej. `benefits.0.value`), `previous`, `current`. El lector DEBE aplicar la ruta solo sobre propiedades propias de la promo e ignorar `__proto__`, `constructor` y `prototype`. |
 | `reason` | Motivo |
 | `notice` | Mensaje que el consumidor DEBE mostrar al usuario |
 
@@ -153,7 +153,7 @@ Entrada: comercio (y `merchantId` opcional), precio de lista, descuento del come
 3. Para cada medio de pago, quedarse con las promos cuyo `paymentMethods` coincide.
 4. Probar cada combinación de a lo sumo una exclusiva más sus adicionales compatibles (4.4), calculando cada ahorro con su base (4.1), topes (4.2) y grupos (4.3), sin superar el monto cobrado. Elegir la de mayor ahorro.
 5. Redondear una vez (4.5). Ordenar opciones por ahorro; en empate, primero la de descuento inmediato.
-6. Devolver la mejor, las alternativas, avisos (`USED_CAP_UNKNOWN`, `QUOTA_LIMITED`, `ERRATA`, `NOT_DECLARED`) y cada promo descartada con código y motivo.
+6. Devolver la mejor, las alternativas, avisos (`USED_CAP_UNKNOWN`, `QUOTA_LIMITED`, `ERRATA`, `NOT_DECLARED`, `VIA_UNKNOWN`) y cada promo descartada con código y motivo.
 
 Las extensiones `x-*` NO DEBEN cambiar el resultado del cálculo. Un validador PUEDE marcar como no conforme un feed que dependa de ellas para calcular.
 

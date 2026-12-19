@@ -95,7 +95,11 @@ export async function loadConfiguredFeeds(): Promise<Feed[]> {
 export class FeedRegistry {
   private items = new Map<string, { feed: Feed; source: string }>();
   constructor(initial: Feed[] = [], source = "config") {
-    for (const f of initial) this.items.set(f.feed.id, { feed: f, source });
+    for (const f of initial) {
+      if (this.items.has(f.feed.id))
+        throw new FeedError(source, [err("ERR_DUPLICATE_FEED_ID", "/feed/id", `dos feeds configurados declaran el mismo id '${f.feed.id}'`)]);
+      this.items.set(f.feed.id, { feed: f, source });
+    }
   }
   get feeds(): Feed[] {
     return [...this.items.values()].map((x) => x.feed);
