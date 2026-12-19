@@ -112,6 +112,7 @@ export function instrumentMatches(promo: Promo, ins: Instrument, via?: string): 
   });
 }
 
+const VIA_LABEL: Record<string, string> = { nfc: "por NFC (celular o tarjeta sin contacto)", qr: "con QR", card_present: "con la tarjeta en el posnet", online: "online" };
 const STATUS_REASON: Record<string, string> = { paused: "pausada por el emisor", exhausted: "cupo agotado", cancelled: "cancelada" };
 
 interface Ctx {
@@ -221,7 +222,7 @@ export function evaluate(feeds: Feed[], purchase: Purchase): Result {
       w.push({ code: "NOT_DECLARED", promoId: p.id, message: p.provenance.type === "derived" ? "Dato tomado de una fuente secundaria, no publicado por el emisor." : "Dato aportado por la comunidad." });
     const vias = [...new Set(p.paymentMethods.map((pm) => pm.via).filter(Boolean))];
     if (vias.length && !purchase.via)
-      w.push({ code: "VIA_UNKNOWN", promoId: p.id, message: `Válida solo pagando por ${vias.join(" o ")}.` });
+      w.push({ code: "VIA_UNKNOWN", promoId: p.id, message: `Válida solo pagando ${vias.map((v) => VIA_LABEL[v as string] ?? v).join(" o ")}.` });
     promoWarnings.set(p.id, w);
     const why = baseCheck(p, c);
     if (why) rejected.push({ promoId: p.id, code: why[0], reason: why[1] });
