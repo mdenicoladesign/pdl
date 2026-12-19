@@ -121,10 +121,17 @@ Las correcciones no reemplazan en silencio: quedan registradas en `errata[]` de 
 | `published` | Fecha-hora en que se publicó la corrección |
 | `effectiveFrom` | Desde cuándo rige. DEBE ser igual o posterior a `published` (`ERR_ERRATA_RETROACTIVE`) |
 | `fields[]` | `path` (ej. `benefits.0.value`), `previous`, `current`. El lector DEBE aplicar la ruta solo sobre propiedades propias de la promo e ignorar `__proto__`, `constructor` y `prototype`. |
+| `ref` | Opcional. Referencia opaca al registro interno de cambios del emisor, para cruzar el cambio público con su auditoría. NO DEBE contener nombres, correos ni otros datos personales. |
 | `reason` | Motivo |
 | `notice` | Mensaje que el consumidor DEBE mostrar al usuario |
 
 **Una corrección nunca rige hacia atrás.** Para una compra anterior a `effectiveFrom`, el motor DEBE usar `previous` en cada campo corregido.
+
+### 5.1 Pausar o cancelar una promo vigente
+
+Para pausar o cancelar una promo antes de `validity.to`, el emisor DEBE cambiar `status` y DEBERÍA publicar una entrada `modification` con `fields: [{ "path": "status", "previous": "active", "current": "paused" }]`, su motivo y su `effectiveFrom`. Así la baja queda fechada, no rige hacia atrás y los lectores pueden explicar por qué una promo dejó de aplicar. Quitar la promo del archivo sin dejar ese rastro NO DEBERÍA hacerse mientras siga vigente.
+
+Quién hizo el cambio no va en el feed público. El emisor DEBERÍA llevar un registro interno de solo agregado (usuario, rol, fecha, acción, motivo) y enlazarlo con `ref`.
 
 ## 6. Identidad y origen
 

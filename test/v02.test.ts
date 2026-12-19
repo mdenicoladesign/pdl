@@ -199,3 +199,17 @@ test("cuotas como opciones y envío gratis: se informan, no suman", async () => 
   assert.ok(r.best?.notes.some((n) => n.includes("3, 6 o 12 cuotas sin interés")));
   assert.ok(r.best?.notes.some((n) => n.includes("envío gratis")));
 });
+
+test("pausa como modificación de status: rige desde la fecha, no hacia atrás", async () => {
+  const feed: any = clone(E);
+  const p = feed.promos.find((x: any) => x.id === "dia-jueves");
+  p.status = "paused";
+  p.errata = [...(p.errata || []), { type: "modification", published: "2026-12-20T10:00:00-03:00", effectiveFrom: "2026-12-20T10:00:00-03:00", ref: "chg-0001",
+    reason: "Se agotó el stock", fields: [{ path: "status", previous: "active", current: "paused" }] }];
+  const v = await validateFeed(feed);
+  assert.equal(v.valid, true, JSON.stringify(v.errors));
+  const before = evaluate([feed], { merchant: "Día", amount: "100000", date: JUEVES, instruments: [VISA] });
+  assert.ok(before.best?.promos.some((x) => x.promoId === "dia-jueves"));
+  const after = evaluate([feed], { merchant: "Día", amount: "100000", date: JUEVES_24, instruments: [VISA] });
+  assert.ok(after.rejected.some((x) => x.promoId === "dia-jueves" && x.code === "R_NOT_ACTIVE"));
+});

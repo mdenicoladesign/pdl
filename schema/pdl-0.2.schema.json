@@ -816,6 +816,11 @@
         "notice": {
           "type": "string",
           "description": "Mensaje que el consumidor DEBE mostrar."
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Referencia opaca al registro interno de cambios del emisor (para auditoría). No debe contener datos personales."
         }
       }
     }
