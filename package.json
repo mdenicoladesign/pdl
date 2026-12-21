@@ -1,12 +1,12 @@
 {
   "name": "pdl",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Estándar abierto de promociones con reglas + servidor MCP de referencia",
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
     "dev": "tsx src/server.ts",
-    "validate": "tsx src/validate-cli.ts feeds/*.json",
+    "validate": "tsx src/validate-cli.ts feeds/*.json examples/*.json",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
@@ -31,7 +31,9 @@
     "dist",
     "schema",
     "feeds",
-    "spec"
+    "spec",
+    "examples",
+    "conformance"
   ],
   "engines": {
     "node": ">=20"

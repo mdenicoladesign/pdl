@@ -1,0 +1,1585 @@
+{
+ "pdl": "0.2",
+ "description": "Suite de conformidad de PDL v0.2. Una implementación conforme DEBE producir el resultado de 'expect' para cada caso. Ver spec/pdl-0.2.md, sección 9.",
+ "cases": [
+  {
+   "id": "V01",
+   "description": "Feed mínimo válido",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "valid": true
+   }
+  },
+  {
+   "id": "V02",
+   "description": "Versión desconocida",
+   "feed": {
+    "pdl": "0.3",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_VERSION"
+    ]
+   }
+  },
+  {
+   "id": "V03",
+   "description": "Monto con coma decimal",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "caps": [
+       {
+        "amount": "1.000,50",
+        "period": "transaction"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_SCHEMA"
+    ]
+   }
+  },
+  {
+   "id": "V04",
+   "description": "Falta publisher.domain",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_SCHEMA"
+    ]
+   }
+  },
+  {
+   "id": "V05",
+   "description": "Id de promo duplicado",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     },
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_DUPLICATE_PROMO_ID"
+    ]
+   }
+  },
+  {
+   "id": "V06",
+   "description": "Vigencia invertida",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-31",
+       "to": "2026-12-01"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_VALIDITY_RANGE"
+    ]
+   }
+  },
+  {
+   "id": "V07",
+   "description": "Declared sin bases oficiales",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "declared"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_DECLARED_WITHOUT_TERMS"
+    ]
+   }
+  },
+  {
+   "id": "V08",
+   "description": "capGroup inexistente",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "capGroup": "nada"
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_UNKNOWN_CAPGROUP"
+    ]
+   }
+  },
+  {
+   "id": "V09",
+   "description": "Errata retroactiva",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "errata": [
+       {
+        "type": "errata",
+        "published": "2026-12-10T00:00:00-03:00",
+        "effectiveFrom": "2026-12-05T00:00:00-03:00",
+        "fields": [
+         {
+          "path": "benefits.0.value",
+          "previous": 20,
+          "current": 10
+         }
+        ],
+        "reason": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_ERRATA_RETROACTIVE"
+    ]
+   }
+  },
+  {
+   "id": "V10",
+   "description": "requires sin additive",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "stacking": {
+       "mode": "exclusive",
+       "requires": [
+        "p0"
+       ]
+      }
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_REQUIRES_NOT_ADDITIVE"
+    ]
+   }
+  },
+  {
+   "id": "O01",
+   "description": "Origen correcto (subdominio)",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "source": "https://promos.conformidad.ejemplo/pdl.json",
+   "expect": {
+    "valid": true
+   }
+  },
+  {
+   "id": "O02",
+   "description": "Origen de otro dominio",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "source": "https://conformidad.ejemplo.otro.com/pdl.json",
+   "expect": {
+    "valid": false,
+    "errors": [
+     "ERR_ORIGIN_MISMATCH"
+    ]
+   }
+  },
+  {
+   "id": "C01",
+   "description": "Redondeo único, mitad hacia arriba",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000.05"
+   },
+   "expect": {
+    "best": {
+     "instrumentId": "c",
+     "totalSaving": 1000.01
+    }
+   }
+  },
+  {
+   "id": "C02",
+   "description": "El menor de varios topes",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "caps": [
+       {
+        "amount": "800",
+        "period": "transaction"
+       },
+       {
+        "amount": "500",
+        "period": "month"
+       }
+      ]
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000"
+   },
+   "expect": {
+    "best": {
+     "instrumentId": "c",
+     "totalSaving": 500
+    }
+   }
+  },
+  {
+   "id": "C03",
+   "description": "usedCap no aplica a topes por compra",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "caps": [
+       {
+        "amount": "800",
+        "period": "transaction"
+       }
+      ]
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000",
+    "usedCap": {
+     "p1": "800"
+    }
+   },
+   "expect": {
+    "best": {
+     "instrumentId": "c",
+     "totalSaving": 800
+    }
+   }
+  },
+  {
+   "id": "C04",
+   "description": "Base net: el % va sobre lo cobrado tras la oferta del comercio",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000",
+    "merchantDiscount": "2000"
+   },
+   "expect": {
+    "best": {
+     "instrumentId": "c",
+     "totalSaving": 800
+    }
+   }
+  },
+  {
+   "id": "C05",
+   "description": "Base gross: el % va sobre el precio de lista",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10,
+        "base": "gross"
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000",
+    "merchantDiscount": "2000"
+   },
+   "expect": {
+    "best": {
+     "instrumentId": "c",
+     "totalSaving": 1000
+    }
+   }
+  },
+  {
+   "id": "C06",
+   "description": "exclusive con scope merchant_offers no se suma a la oferta del comercio",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "stacking": {
+       "mode": "exclusive",
+       "scope": "merchant_offers"
+      }
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000",
+    "merchantDiscount": "2000"
+   },
+   "expect": {
+    "best": null,
+    "rejected": {
+     "p1": "R_MERCHANT_OFFER"
+    }
+   }
+  },
+  {
+   "id": "C07",
+   "description": "Errata: compra anterior a effectiveFrom usa el valor previo",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 5
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "errata": [
+       {
+        "type": "modification",
+        "published": "2026-12-01T00:00:00-03:00",
+        "effectiveFrom": "2026-12-15T00:00:00-03:00",
+        "fields": [
+         {
+          "path": "benefits.0.value",
+          "previous": 10,
+          "current": 5
+         }
+        ],
+        "reason": "cambio de bases"
+       }
+      ]
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000"
+   },
+   "expect": {
+    "best": {
+     "instrumentId": "c",
+     "totalSaving": 1000
+    }
+   }
+  },
+  {
+   "id": "C08",
+   "description": "Errata: compra posterior usa el valor nuevo",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 5
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "errata": [
+       {
+        "type": "modification",
+        "published": "2026-12-01T00:00:00-03:00",
+        "effectiveFrom": "2026-12-15T00:00:00-03:00",
+        "fields": [
+         {
+          "path": "benefits.0.value",
+          "previous": 10,
+          "current": 5
+         }
+        ],
+        "reason": "cambio de bases"
+       }
+      ]
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-20",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000"
+   },
+   "expect": {
+    "best": {
+     "instrumentId": "c",
+     "totalSaving": 500
+    }
+   }
+  },
+  {
+   "id": "C09",
+   "description": "Promo agotada se descarta",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "status": "exhausted"
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000"
+   },
+   "expect": {
+    "best": null,
+    "rejected": {
+     "p1": "R_NOT_ACTIVE"
+    }
+   }
+  },
+  {
+   "id": "C10",
+   "description": "Tope compartido entre promos (capGroup)",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "capGroup": "g"
+     },
+     {
+      "id": "p2",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Billetera C",
+       "role": "wallet"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "percent",
+        "value": 10
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      },
+      "capGroup": "g",
+      "stacking": {
+       "mode": "additive"
+      }
+     }
+    ],
+    "capGroups": [
+     {
+      "id": "g",
+      "amount": "1200",
+      "period": "month"
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000",
+    "usedCap": {
+     "g": "0"
+    }
+   },
+   "expect": {
+    "best": {
+     "instrumentId": "c",
+     "totalSaving": 1200
+    }
+   }
+  },
+  {
+   "id": "C11",
+   "description": "Cuotas: se informan, no suman ahorro",
+   "feed": {
+    "pdl": "0.2",
+    "feed": {
+     "id": "conf.base",
+     "title": "Conformidad",
+     "publisher": {
+      "name": "Conformidad",
+      "domain": "conformidad.ejemplo"
+     },
+     "updated": "2026-12-01T00:00:00-03:00",
+     "currency": "ARS"
+    },
+    "promos": [
+     {
+      "id": "p1",
+      "title": "10% en Tienda",
+      "issuer": {
+       "name": "Banco C",
+       "role": "bank"
+      },
+      "validity": {
+       "from": "2026-12-01",
+       "to": "2026-12-31"
+      },
+      "merchants": [
+       {
+        "name": "Tienda"
+       }
+      ],
+      "paymentMethods": [
+       {
+        "issuer": "Banco C"
+       }
+      ],
+      "benefits": [
+       {
+        "kind": "installments",
+        "count": 6,
+        "cftPercent": 0
+       }
+      ],
+      "provenance": {
+       "type": "derived"
+      }
+     }
+    ]
+   },
+   "purchase": {
+    "merchant": "Tienda",
+    "date": "2026-12-10",
+    "instruments": [
+     {
+      "id": "c",
+      "type": "credit_card",
+      "issuer": "Banco C"
+     }
+    ],
+    "amount": "10000"
+   },
+   "expect": {
+    "best": {
+     "instrumentId": "c",
+     "totalSaving": 0
+    }
+   }
+  }
+ ]
+}

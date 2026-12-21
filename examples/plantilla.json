@@ -1,24 +1,63 @@
 {
-  "pdl": "0.1",
+  "pdl": "0.2",
   "feed": {
     "id": "ar.mi-comercio.promos",
     "title": "Promos de Mi Comercio",
-    "publisher": { "name": "Mi Comercio", "url": "https://mi-comercio.com.ar" },
-    "updated": "2026-12-18T12:00:00-03:00",
+    "publisher": {
+      "name": "Mi Comercio",
+      "url": "https://mi-comercio.com.ar",
+      "domain": "mi-comercio.com.ar"
+    },
+    "updated": "2026-12-19T12:00:00-03:00",
     "currency": "ARS"
   },
   "promos": [
     {
       "id": "mi-comercio-jueves-visa",
       "title": "15% los jueves con Visa crédito",
-      "issuer": { "name": "Mi Comercio" },
-      "validity": { "from": "2026-12-01", "to": "2026-12-31", "daysOfWeek": ["TH"] },
-      "merchants": [{ "name": "Mi Comercio" }],
-      "paymentMethods": [{ "type": "credit_card", "network": "visa" }],
-      "benefit": { "kind": "percent", "value": 15, "delivery": "immediate" },
-      "cap": { "amount": 8000, "period": "transaction" },
-      "minPurchase": { "amount": 20000 },
-      "provenance": { "type": "declared" }
+      "issuer": {
+        "name": "Mi Comercio",
+        "role": "merchant",
+        "domain": "mi-comercio.com.ar"
+      },
+      "validity": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "daysOfWeek": [
+          "TH"
+        ]
+      },
+      "merchants": [
+        {
+          "name": "Mi Comercio"
+        }
+      ],
+      "paymentMethods": [
+        {
+          "type": "credit_card",
+          "network": "visa"
+        }
+      ],
+      "benefits": [
+        {
+          "kind": "percent",
+          "value": 15,
+          "delivery": "immediate"
+        }
+      ],
+      "caps": [
+        {
+          "amount": "8000",
+          "period": "transaction"
+        }
+      ],
+      "minPurchase": {
+        "amount": "20000"
+      },
+      "provenance": {
+        "type": "declared"
+      },
+      "termsUrl": "https://mi-comercio.com.ar/promos/bases"
     }
   ]
 }

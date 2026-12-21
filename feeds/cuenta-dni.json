@@ -1,10 +1,14 @@
 {
-  "pdl": "0.1",
+  "pdl": "0.2",
   "feed": {
     "id": "ar.cuentadni.supermercados",
     "title": "Cuenta DNI: supermercados (ejemplo)",
-    "publisher": { "name": "PDL (carga manual de ejemplo)", "url": "https://github.com/mdenicoladesign/pdl" },
-    "updated": "2026-12-18T12:00:00-03:00",
+    "publisher": {
+      "name": "PDL (carga manual de ejemplo)",
+      "url": "https://github.com/mdenicoladesign/pdl",
+      "domain": "raw.githubusercontent.com"
+    },
+    "updated": "2026-12-19T12:00:00-03:00",
     "currency": "ARS",
     "timezone": "America/Argentina/Buenos_Aires",
     "language": "es-AR"
@@ -13,14 +17,47 @@
     {
       "id": "cuentadni-dia-lunes-2026-12",
       "title": "10% los lunes en Día con dinero en cuenta",
-      "issuer": { "name": "Banco Provincia (Cuenta DNI)" },
-      "validity": { "from": "2026-12-01", "to": "2026-12-31", "daysOfWeek": ["MO"] },
-      "merchants": [{ "name": "Día", "aliases": ["Supermercados Día", "Dia"] }],
-      "categories": ["supermercado"],
-      "region": { "country": "AR" },
-      "paymentMethods": [{ "type": "account_money", "wallet": "Cuenta DNI" }],
-      "benefit": { "kind": "percent", "value": 10, "delivery": "rebate" },
-      "stacking": { "mode": "exclusive" },
+      "issuer": {
+        "name": "Banco Provincia (Cuenta DNI)"
+      },
+      "validity": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "daysOfWeek": [
+          "MO"
+        ]
+      },
+      "merchants": [
+        {
+          "name": "Día",
+          "aliases": [
+            "Supermercados Día",
+            "Dia"
+          ]
+        }
+      ],
+      "categories": [
+        "supermercado"
+      ],
+      "region": {
+        "country": "AR"
+      },
+      "paymentMethods": [
+        {
+          "type": "account_money",
+          "wallet": "Cuenta DNI"
+        }
+      ],
+      "benefits": [
+        {
+          "kind": "percent",
+          "value": 10,
+          "delivery": "rebate"
+        }
+      ],
+      "stacking": {
+        "mode": "exclusive"
+      },
       "provenance": {
         "type": "derived",
         "source": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
@@ -31,16 +68,55 @@
     {
       "id": "cuentadni-carrefour-miercoles-2026-12",
       "title": "10% los miércoles en Carrefour con dinero en cuenta",
-      "issuer": { "name": "Banco Provincia (Cuenta DNI)" },
-      "validity": { "from": "2026-12-01", "to": "2026-12-31", "daysOfWeek": ["WE"] },
-      "merchants": [{ "name": "Carrefour", "aliases": ["Carrefour Maxi", "Carrefour Market", "Carrefour Express"] }],
-      "categories": ["supermercado"],
-      "region": { "country": "AR" },
-      "paymentMethods": [{ "type": "account_money", "wallet": "Cuenta DNI" }],
-      "benefit": { "kind": "percent", "value": 10, "delivery": "immediate" },
-      "minPurchase": { "amount": 15000 },
-      "crediting": { "maxDays": 0, "note": "Descuento en el momento." },
-      "stacking": { "mode": "exclusive" },
+      "issuer": {
+        "name": "Banco Provincia (Cuenta DNI)"
+      },
+      "validity": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "daysOfWeek": [
+          "WE"
+        ]
+      },
+      "merchants": [
+        {
+          "name": "Carrefour",
+          "aliases": [
+            "Carrefour Maxi",
+            "Carrefour Market",
+            "Carrefour Express"
+          ]
+        }
+      ],
+      "categories": [
+        "supermercado"
+      ],
+      "region": {
+        "country": "AR"
+      },
+      "paymentMethods": [
+        {
+          "type": "account_money",
+          "wallet": "Cuenta DNI"
+        }
+      ],
+      "benefits": [
+        {
+          "kind": "percent",
+          "value": 10,
+          "delivery": "immediate"
+        }
+      ],
+      "minPurchase": {
+        "amount": "15000"
+      },
+      "crediting": {
+        "maxDays": 0,
+        "note": "Descuento en el momento."
+      },
+      "stacking": {
+        "mode": "exclusive"
+      },
       "provenance": {
         "type": "derived",
         "source": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
@@ -50,16 +126,53 @@
     {
       "id": "cuentadni-laanonima-miercoles-2026-12",
       "title": "10% los miércoles en La Anónima con dinero en cuenta",
-      "issuer": { "name": "Banco Provincia (Cuenta DNI)" },
-      "validity": { "from": "2026-12-01", "to": "2026-12-31", "daysOfWeek": ["WE"] },
-      "merchants": [{ "name": "La Anónima" }],
-      "categories": ["supermercado"],
-      "region": { "country": "AR" },
-      "paymentMethods": [{ "type": "account_money", "wallet": "Cuenta DNI" }],
-      "benefit": { "kind": "percent", "value": 10, "delivery": "rebate" },
-      "cap": { "amount": 5000, "period": "week", "scope": "person" },
-      "minPurchase": { "amount": 25000 },
-      "stacking": { "mode": "exclusive" },
+      "issuer": {
+        "name": "Banco Provincia (Cuenta DNI)"
+      },
+      "validity": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "daysOfWeek": [
+          "WE"
+        ]
+      },
+      "merchants": [
+        {
+          "name": "La Anónima"
+        }
+      ],
+      "categories": [
+        "supermercado"
+      ],
+      "region": {
+        "country": "AR"
+      },
+      "paymentMethods": [
+        {
+          "type": "account_money",
+          "wallet": "Cuenta DNI"
+        }
+      ],
+      "benefits": [
+        {
+          "kind": "percent",
+          "value": 10,
+          "delivery": "rebate"
+        }
+      ],
+      "caps": [
+        {
+          "amount": "5000",
+          "period": "week",
+          "scope": "person"
+        }
+      ],
+      "minPurchase": {
+        "amount": "25000"
+      },
+      "stacking": {
+        "mode": "exclusive"
+      },
       "provenance": {
         "type": "derived",
         "source": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
@@ -70,16 +183,48 @@
     {
       "id": "cuentadni-jubilados-adicional-2026-12",
       "title": "5% adicional para jubilados y pensionados que cobran en Banco Provincia",
-      "issuer": { "name": "Banco Provincia (Cuenta DNI)" },
-      "validity": { "from": "2026-12-01", "to": "2026-12-31" },
-      "region": { "country": "AR" },
-      "paymentMethods": [{ "type": "account_money", "wallet": "Cuenta DNI" }],
-      "benefit": { "kind": "percent", "value": 5, "delivery": "rebate" },
-      "cap": { "amount": 5000, "period": "week", "scope": "person" },
-      "eligibility": { "segments": ["jubilado"] },
+      "issuer": {
+        "name": "Banco Provincia (Cuenta DNI)"
+      },
+      "validity": {
+        "from": "2026-12-01",
+        "to": "2026-12-31"
+      },
+      "region": {
+        "country": "AR"
+      },
+      "paymentMethods": [
+        {
+          "type": "account_money",
+          "wallet": "Cuenta DNI"
+        }
+      ],
+      "benefits": [
+        {
+          "kind": "percent",
+          "value": 5,
+          "delivery": "rebate"
+        }
+      ],
+      "caps": [
+        {
+          "amount": "5000",
+          "period": "week",
+          "scope": "person"
+        }
+      ],
+      "eligibility": {
+        "segments": [
+          "jubilado"
+        ]
+      },
       "stacking": {
         "mode": "additive",
-        "requires": ["cuentadni-dia-lunes-2026-12", "cuentadni-carrefour-miercoles-2026-12", "cuentadni-laanonima-miercoles-2026-12"]
+        "requires": [
+          "cuentadni-dia-lunes-2026-12",
+          "cuentadni-carrefour-miercoles-2026-12",
+          "cuentadni-laanonima-miercoles-2026-12"
+        ]
       },
       "provenance": {
         "type": "derived",
