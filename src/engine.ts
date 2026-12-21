@@ -135,6 +135,13 @@ function baseCheck(p: Promo, c: Ctx): [string, string] | null {
   if (c.pur.channel && p.channels?.length && !p.channels.includes(c.pur.channel)) return ["R_CHANNEL", `canal no válido (${c.pur.channel})`];
   if (p.minPurchase && c.charged < toCents(p.minPurchase.amount))
     return ["R_MIN", `no llega al mínimo de compra (${fromCents(toCents(p.minPurchase.amount))})`];
+  const reg = p.region, loc = c.pur.location;
+  if (reg && loc) {
+    if (reg.country && loc.country && reg.country.toUpperCase() !== loc.country.toUpperCase())
+      return ["R_REGION", `solo en ${reg.country}`];
+    if (reg.subdivisions?.length && loc.subdivision && !reg.subdivisions.map((s) => s.toUpperCase()).includes(loc.subdivision.toUpperCase()))
+      return ["R_REGION", `solo en ${reg.subdivisions.join(", ")}`];
+  }
   const segs = p.eligibility?.segments;
   if (segs?.length && !segs.some((s) => (c.pur.segments ?? []).map(norm).includes(norm(s))))
     return ["R_SEGMENT", `requiere segmento: ${segs.join(", ")}`];

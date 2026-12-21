@@ -186,7 +186,11 @@ Una implementación es conforme si pasa todos los casos de [`conformance/cases.j
 | `ERR_FETCH_FAILED`, `ERR_FETCH_TIMEOUT`, `ERR_FEED_TOO_LARGE` | Problemas de lectura |
 | `ERR_DUPLICATE_FEED_ID` | Ya hay un feed con ese id desde otra fuente |
 
-Motivos de descarte de una promo: `R_NOT_ACTIVE`, `R_NOT_YET`, `R_EXPIRED`, `R_DAY`, `R_MERCHANT`, `R_CHANNEL`, `R_MIN`, `R_SEGMENT`, `R_MERCHANT_OFFER`, `R_PAYMENT`, `R_ADDITIVE_NO_BASE`.
+Motivos de descarte de una promo: `R_NOT_ACTIVE`, `R_NOT_YET`, `R_EXPIRED`, `R_DAY`, `R_MERCHANT`, `R_CHANNEL`, `R_MIN`, `R_SEGMENT`, `R_REGION`, `R_MERCHANT_OFFER`, `R_PAYMENT`, `R_ADDITIVE_NO_BASE`.
+
+### Promos regionales
+
+Si la promo declara `region` (`country` ISO 3166-1 y `subdivisions[]` ISO 3166-2, ej. `AR-B`) y la consulta trae `location` (`country`, `subdivision`), el evaluador DEBE descartar la promo con `R_REGION` cuando no coinciden. Si la consulta no trae ubicación, la promo se evalúa igual: el lector PUEDE avisar que depende de la zona. La ubicación la elige el usuario (provincia o código postal); el estándar no pide coordenadas.
 
 ## 10. Extensiones
 

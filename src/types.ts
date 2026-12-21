@@ -124,6 +124,8 @@ export interface Purchase {
   via?: "nfc" | "qr" | "card_present" | "online";
   instruments: Instrument[];
   segments?: string[];
+  /** Dónde está quien compra. Si la promo tiene región y no coincide, se descarta con R_REGION. */
+  location?: { country?: string; subdivision?: string };
   /** Beneficio ya consumido en el período del tope, por id de promo o id de capGroup. */
   usedCap?: Record<string, Money>;
 }

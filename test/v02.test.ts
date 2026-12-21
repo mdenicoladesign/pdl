@@ -213,3 +213,17 @@ test("pausa como modificación de status: rige desde la fecha, no hacia atrás",
   const after = evaluate([feed], { merchant: "Día", amount: "100000", date: JUEVES_24, instruments: [VISA] });
   assert.ok(after.rejected.some((x) => x.promoId === "dia-jueves" && x.code === "R_NOT_ACTIVE"));
 });
+
+test("región: se descarta fuera de la zona y se evalúa sin ubicación", async () => {
+  const feed: any = clone(E);
+  const p = feed.promos.find((x: any) => x.id === "dia-jueves");
+  p.region = { country: "AR", subdivisions: ["AR-B"] };
+  const v = await validateFeed(feed);
+  assert.equal(v.valid, true, JSON.stringify(v.errors));
+  const fuera = evaluate([feed], { merchant: "Día", amount: "100000", date: JUEVES, instruments: [VISA], location: { country: "AR", subdivision: "AR-X" } });
+  assert.ok(fuera.rejected.some((x) => x.promoId === "dia-jueves" && x.code === "R_REGION"));
+  const dentro = evaluate([feed], { merchant: "Día", amount: "100000", date: JUEVES, instruments: [VISA], location: { country: "AR", subdivision: "ar-b" } });
+  assert.ok(dentro.best?.promos.some((x) => x.promoId === "dia-jueves"));
+  const sin = evaluate([feed], { merchant: "Día", amount: "100000", date: JUEVES, instruments: [VISA] });
+  assert.ok(sin.best?.promos.some((x) => x.promoId === "dia-jueves"));
+});

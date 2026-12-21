@@ -38,6 +38,7 @@ async function main() {
         via: z.enum(["nfc", "qr", "card_present", "online"]).optional().describe("Cómo se paga, si la promo lo exige"),
         instruments: z.array(instrument).min(1),
         segments: z.array(z.string()).optional().describe("Ej. ['jubilado']"),
+        location: z.object({ country: z.string().regex(/^[A-Z]{2}$/).optional(), subdivision: z.string().optional().describe("ISO 3166-2, ej. AR-B") }).optional().describe("Dónde compra el usuario, para promos regionales"),
         usedCap: z.record(z.string(), z.union([z.number(), z.string()])).optional().describe("Beneficio ya usado en el período, por id de promo o de capGroup. Si falta, el resultado avisa que el ahorro puede ser menor"),
       },
     },
